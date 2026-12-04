@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { TrainingSet, Answer } from "./domain";
 import { findTaskById } from "./domain";
 import { loadSet } from "./api/sets";
-import {createAttempt, loadAttempt, saveAnswer, deleteAnswer, submitAttempt, type ServerAttempt} from "./api/attempts";
+import {createAttempt, loadAttempt, saveAnswer, deleteAnswer, submitAttempt, loadResult,  type ServerAttempt} from "./api/attempts";
 import {saveAttemptId,readAttemptId,clearAttemptId,type RequestState} from "./model/attemptServer";
 import { TaskList } from "./components/TaskList";
 import { TaskCard } from "./components/TaskCard";
@@ -37,9 +37,22 @@ export default function App() {
         if (savedId) {
           try {
             const existing = await loadAttempt(savedId);
-            if (!cancelled) {
-              setAttempt(existing);
-              setRequestState({ status: "success" });
+            if (cancelled) return;
+
+            setAttempt(existing);
+            setRequestState({ status: "success" });
+
+            if (existing.status === "submitted") {
+              try {
+                const result = await loadResult(existing.id);
+                if (!cancelled) {
+                  setSubmittedResult(result);
+                }
+              } catch (err) {
+                if (!cancelled) {
+                  setErrorMessage("Не удалось загрузить результат завершённой попытки.");
+                }
+              }
             }
             return;
           } catch {
@@ -66,13 +79,8 @@ export default function App() {
     };
   }, []);
 
-  const currentTask = set && attempt
-    ? findTaskById(set.tasks, selectedId)
-    : undefined;
-
-  const currentIndex = set
-    ? set.tasks.findIndex((t) => t.id === selectedId)
-    : -1;
+  const currentTask = set && attempt ? findTaskById(set.tasks, selectedId) : undefined;
+  const currentIndex = set ? set.tasks.findIndex((t) => t.id === selectedId) : -1;
 
   const handleSaveAnswer = async (answer: Answer) => {
     if (!attempt) return;
@@ -81,7 +89,6 @@ export default function App() {
     setRequestState({ status: "loading" });
 
     const previous = attempt.answers;
-
 
     setAttempt({
       ...attempt,
@@ -94,8 +101,6 @@ export default function App() {
       await saveAnswer(attempt.id, answer, demoFail);
       setRequestState({ status: "success" });
     } catch (err) {
-
-
       setAttempt({ ...attempt, answers: previous });
       setRequestState({
         status: "error",
