@@ -1,13 +1,18 @@
-const BASE_URL = "http://localhost:3001";
+export type ApiConfig = {
+  baseUrl: string;
+  accessCode: string;
+};
 
 export async function request<T>(
+  config: ApiConfig,
   path: string,
   init?: RequestInit
 ): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetch(`${config.baseUrl}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      "X-Access-Code": config.accessCode,
       ...(init?.headers ?? {}),
     },
   });

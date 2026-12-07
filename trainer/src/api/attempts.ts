@@ -1,5 +1,5 @@
 import type { Answer } from "../domain";
-import { request } from "./http";
+import { request, type ApiConfig } from "./http";
 
 export type ResultItem = {
   taskId: string;
@@ -25,23 +25,25 @@ export type ServerAttempt = {
   result?: AttemptResultData | null;
 };
 
-export function createAttempt(setId: string): Promise<ServerAttempt> {
-  return request<ServerAttempt>("/api/attempts", {
+export function createAttempt(config: ApiConfig, setId: string): Promise<ServerAttempt> {
+  return request<ServerAttempt>(config, "/api/attempts", {
     method: "POST",
     body: JSON.stringify({ setId }),
   });
 }
 
-export function loadAttempt(attemptId: string): Promise<ServerAttempt> {
-  return request<ServerAttempt>(`/api/attempts/${attemptId}`);
+export function loadAttempt(config: ApiConfig, attemptId: string): Promise<ServerAttempt> {
+  return request<ServerAttempt>(config, `/api/attempts/${attemptId}`);
 }
 
 export function saveAnswer(
+  config: ApiConfig,
   attemptId: string,
   answer: Answer,
   fail = false
 ): Promise<ServerAttempt> {
   return request<ServerAttempt>(
+    config,
     `/api/attempts/${attemptId}/answers/${answer.taskId}`,
     {
       method: "PUT",
@@ -52,24 +54,22 @@ export function saveAnswer(
 }
 
 export function deleteAnswer(
+  config: ApiConfig,
   attemptId: string,
   taskId: string
 ): Promise<ServerAttempt> {
-  return request<ServerAttempt>(
-    `/api/attempts/${attemptId}/answers/${taskId}`,
-    {
-      method: "DELETE",
-    }
-  );
+  return request<ServerAttempt>(config, `/api/attempts/${attemptId}/answers/${taskId}`, {
+    method: "DELETE",
+  });
 }
 
-export function submitAttempt(attemptId: string): Promise<AttemptResultData> {
-  return request<AttemptResultData>(`/api/attempts/${attemptId}/submit`, {
+export function submitAttempt(config: ApiConfig, attemptId: string): Promise<AttemptResultData> {
+  return request<AttemptResultData>(config, `/api/attempts/${attemptId}/submit`, {
     method: "POST",
     body: JSON.stringify({}),
   });
 }
 
-export function loadResult(attemptId: string): Promise<AttemptResultData> {
-  return request<AttemptResultData>(`/api/attempts/${attemptId}/result`);
+export function loadResult(config: ApiConfig, attemptId: string): Promise<AttemptResultData> {
+  return request<AttemptResultData>(config, `/api/attempts/${attemptId}/result`);
 }
