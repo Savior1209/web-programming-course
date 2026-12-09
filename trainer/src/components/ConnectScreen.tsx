@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SyntheticEvent  } from "react";
 
 type ConnectScreenProps = {
   onConnect: (url: string, code: string) => void;
@@ -10,7 +10,7 @@ export function ConnectScreen({ onConnect, isLoading, error }: ConnectScreenProp
   const [url, setUrl] = useState("http://localhost:3001");
   const [code, setCode] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent ) => {
     e.preventDefault();
     if (url && code) onConnect(url, code);
   };

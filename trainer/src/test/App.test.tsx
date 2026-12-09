@@ -22,7 +22,7 @@ describe("Интеграция App", () => {
       if (urlStr.includes("/api/attempts") && init.method === "POST") {
         expect(JSON.parse(init.body as string).setId).toBe(mockSet.id);
         return Promise.resolve(new Response(JSON.stringify({
-          id: "att-1", setId: mockSet.id, status: "in-progress", answers: []
+          id: "att-1", setId: mockSet.id, status: "in-progress", answers: [], tasks: mockSet.tasks
         }), { status: 200 }));
       }
 

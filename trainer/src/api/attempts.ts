@@ -1,4 +1,4 @@
-import type { Answer } from "../domain";
+import type { Answer, Task } from "../domain";
 import { request, type ApiConfig } from "./http";
 
 export type ResultItem = {
@@ -22,6 +22,7 @@ export type ServerAttempt = {
   setId: string;
   status: "in-progress" | "submitted";
   answers: Answer[];
+  tasks: Task[];
   result?: AttemptResultData | null;
 };
 

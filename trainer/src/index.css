@@ -82,6 +82,7 @@ progress::-moz-progress-bar {
   font-size: 0.95rem;
   transition: all 0.2s ease;
   white-space: nowrap;
+  color: #101928;
 }
 
 .task-list button:hover {

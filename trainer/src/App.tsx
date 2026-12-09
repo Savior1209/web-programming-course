@@ -1,23 +1,10 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import type { TrainingSet, Answer } from "./domain";
 import { findTaskById } from "./domain";
 import type { ApiConfig } from "./api/http";
-import { loadAvailableSets, loadSet, type SetSummary } from "./api/sets";
-import {
-  createAttempt,
-  loadAttempt,
-  saveAnswer,
-  deleteAnswer,
-  submitAttempt,
-  loadResult,
-  type ServerAttempt,
-} from "./api/attempts";
-import {
-  saveAttemptId,
-  readAttemptId,
-  clearAttemptId,
-  type RequestState,
-} from "./model/attemptServer";
+import { loadAvailableSets, type SetSummary } from "./api/sets";
+import { createAttempt, saveAnswer, deleteAnswer, submitAttempt, type ServerAttempt} from "./api/attempts";
+import { saveAttemptId, clearAttemptId, type RequestState} from "./model/attemptServer";
 import { TaskList } from "./components/TaskList";
 import { TaskCard } from "./components/TaskCard";
 import { TaskReview } from "./components/TaskReview";
@@ -69,34 +56,24 @@ export default function App() {
     setErrorMessage(null);
 
     try {
-      const loadedSet = await loadSet(config, setId);
-      setSet(loadedSet);
-      setSelectedId(loadedSet.tasks[0]?.id ?? "");
-
-      const savedId = readAttemptId();
-      if (savedId) {
-        try {
-          const existing = await loadAttempt(config, savedId);
-          if (existing.setId === setId) {
-            setAttempt(existing);
-            if (existing.status === "submitted") {
-              try {
-                const result = await loadResult(config, existing.id);
-                setSubmittedResult(result);
-              } catch {}
-            }
-            setRequestState({ status: "success" });
-            return;
-          }
-        } catch {
-          clearAttemptId();
-        }
-      }
+      clearAttemptId();
+      setAttempt(null);
+      setSubmittedResult(null);
 
       const created = await createAttempt(config, setId);
+
+      const trainingSet: TrainingSet = {
+        id: created.setId,
+        title: availableSets.find(s => s.id === setId)?.title || "Модуль",
+        tasks: created.tasks
+      };
+
+      setSet(trainingSet);
+      setSelectedId(created.tasks[0]?.id ?? "");
       saveAttemptId(created.id);
       setAttempt(created);
       setRequestState({ status: "success" });
+      
     } catch (err) {
       setRequestState({ status: "error", message: "Ошибка загрузки модуля" });
       setErrorMessage("Не удалось загрузить модуль.");
@@ -167,7 +144,6 @@ export default function App() {
     window.location.reload();
   };
 
-
   if (!config) {
     return (
       <ConnectScreen
@@ -236,9 +212,17 @@ export default function App() {
         <div className="progress-text">Заполнено: {attempt.answers.length} из {set.tasks.length}</div>
         <progress value={attempt.answers.length} max={set.tasks.length} />
       </div>
-      <TaskList tasks={set.tasks} selectedId={selectedId} answers={attempt.answers} onSelect={setSelectedId} />
+      <TaskList 
+        tasks={set.tasks} 
+        selectedId={selectedId}
+        answers={attempt.answers} 
+        onSelect={setSelectedId} />
       {currentTask ? (
-        <TaskCard task={currentTask} answer={attempt.answers.find((a) => a.taskId === currentTask.id)} onChange={handleSaveAnswer} disabled={isPending} />
+        <TaskCard 
+         task={currentTask} 
+         answer={attempt.answers.find((a) => a.taskId === currentTask.id)} 
+         onChange={handleSaveAnswer} 
+         disabled={isPending} />
       ) : (
         <p>Задание не найдено.</p>
       )}
